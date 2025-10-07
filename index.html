@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HS Vocal Remover</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-music"></i>
+                <h1>HS Vocal Remover</h1>
+            </div>
+            <p class="subtitle">Remove vocals from your audio tracks with ease</p>
+        </header>
+
+        <main class="main-content">
+            <div class="upload-section">
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-content">
+                        <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                        <h3>Drop your audio file here</h3>
+                        <p>or click to browse</p>
+                        <input type="file" id="audioFile" accept="audio/*" hidden>
+                        <div class="supported-formats">
+                            <small>Supported formats: MP3, WAV, FLAC, M4A</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="audio-player-section" id="audioPlayerSection" style="display: none;">
+                <div class="audio-player">
+                    <div class="player-header">
+                        <h3 id="fileName">No file selected</h3>
+                        <button class="btn-secondary" id="changeFile">
+                            <i class="fas fa-exchange-alt"></i> Change File
+                        </button>
+                    </div>
+                    
+                    <div class="waveform-container">
+                        <canvas id="waveform" width="800" height="100"></canvas>
+                    </div>
+                    
+                    <div class="player-controls">
+                        <button class="control-btn" id="playBtn">
+                            <i class="fas fa-play"></i>
+                        </button>
+                        <div class="progress-container">
+                            <input type="range" id="progressBar" min="0" max="100" value="0" class="progress-bar">
+                            <div class="time-display">
+                                <span id="currentTime">0:00</span>
+                                <span id="duration">0:00</span>
+                            </div>
+                        </div>
+                        <div class="volume-control">
+                            <i class="fas fa-volume-up"></i>
+                            <input type="range" id="volumeSlider" min="0" max="100" value="50" class="volume-slider">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="processing-section" id="processingSection" style="display: none;">
+                <div class="processing-options">
+                    <h3>Vocal Removal Settings</h3>
+                    
+                    <div class="option-group">
+                        <label for="removalMethod">Removal Method:</label>
+                        <select id="removalMethod" class="select-input">
+                            <option value="center">Center Channel Extraction</option>
+                            <option value="karaoke">Karaoke Filter</option>
+                            <option value="ai">AI-Powered Separation (Local)</option>
+                            <option value="online">Online Model (Demucs via Replicate)</option>
+                        </select>
+                    </div>
+
+                    <div class="option-group">
+                        <label for="intensity">Removal Intensity:</label>
+                        <input type="range" id="intensity" min="1" max="10" value="5" class="range-input">
+                        <span id="intensityValue">5</span>
+                    </div>
+
+                    <div class="option-group">
+                        <label for="preserveBass">
+                            <input type="checkbox" id="preserveBass" checked>
+                            Preserve Bass Frequencies
+                        </label>
+                    </div>
+
+                    <div class="option-group">
+                        <label for="outputFormat">Output Format:</label>
+                        <select id="outputFormat" class="select-input">
+                            <option value="mp3">MP3</option>
+                            <option value="wav">WAV</option>
+                            <option value="flac">FLAC</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn-primary" id="processBtn">
+                        <i class="fas fa-magic"></i>
+                        Remove Vocals
+                    </button>
+                    <button class="btn-secondary" id="previewBtn">
+                        <i class="fas fa-eye"></i>
+                        Preview
+                    </button>
+                    <button class="btn-secondary" id="settingsBtn">
+                        <i class="fas fa-cog"></i>
+                        Settings
+                    </button>
+                </div>
+            </div>
+
+            <div class="progress-section" id="progressSection" style="display: none;">
+                <div class="progress-info">
+                    <h3>Processing Audio...</h3>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar-fill" id="progressBarFill"></div>
+                    </div>
+                    <p id="progressText">Initializing...</p>
+                </div>
+            </div>
+
+            <div class="result-section" id="resultSection" style="display: none;">
+                <div class="result-content">
+                    <h3>Vocal Removal Complete!</h3>
+                    <div class="result-player">
+                        <audio id="resultAudio" controls></audio>
+                    </div>
+                    <div class="result-actions">
+                        <button class="btn-primary" id="downloadBtn">
+                            <i class="fas fa-download"></i>
+                            Download Result
+                        </button>
+                        <button class="btn-secondary" id="processAnotherBtn">
+                            <i class="fas fa-plus"></i>
+                            Process Another File
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <p>&copy; 2024 HS Vocal Remover. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="settings-modal" style="display:none;">
+        <div class="settings-content">
+            <div class="settings-header">
+                <h3>Online Model Settings</h3>
+                <button id="closeSettings" class="btn-secondary" style="padding:8px 12px;">
+                    <i class="fas fa-times"></i>
+                    Close
+                </button>
+            </div>
+            <div class="option-group">
+                <label for="providerSelect">Provider</label>
+                <select id="providerSelect" class="select-input">
+                    <option value="replicate">Replicate (Demucs)</option>
+                </select>
+            </div>
+            <div class="option-group">
+                <label for="replicateToken">Replicate API Token</label>
+                <input type="password" id="replicateToken" class="select-input" placeholder="Paste your Replicate API token here">
+                <small>Token is stored locally in your browser only.</small>
+            </div>
+            <div class="option-group">
+                <label for="replicateModelName">Model Variant</label>
+                <select id="replicateModelName" class="select-input">
+                    <option value="htdemucs">htdemucs (default)</option>
+                    <option value="htdemucs_ft">htdemucs_ft (higher quality, slower)</option>
+                </select>
+            </div>
+            <div class="option-group">
+                <label for="replicateStem">Stem Selection</label>
+                <select id="replicateStem" class="select-input">
+                    <option value="no_stem">No specific stem (full separation)</option>
+                    <option value="vocals">Vocals only</option>
+                </select>
+            </div>
+            <div class="action-buttons" style="justify-content:flex-end;">
+                <button class="btn-primary" id="saveSettings">
+                    <i class="fas fa-save"></i>
+                    Save Settings
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
